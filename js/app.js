@@ -12,6 +12,8 @@ import {
   deriveGlassTokens,
   generateCode,
   highlightCode,
+  encodeGlassHash,
+  decodeGlassHash,
 } from './codegen.js';
 import { WALLPAPERS, renderWallpaper } from './wallpapers.js';
 import { COMPONENTS, renderCanvasView } from './components.js';
@@ -80,6 +82,14 @@ function persistState() {
 
 function hydrateState() {
   try {
+    const fromHash = decodeGlassHash(window.location.hash);
+    if (fromHash) {
+      state.params = clampParams(fromHash.params);
+      if (fromHash.wallpaper && WALLPAPERS.some((w) => w.id === fromHash.wallpaper)) {
+        state.wallpaperId = fromHash.wallpaper;
+      }
+      return;
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
@@ -624,6 +634,40 @@ function bindEvents() {
   $('#btn-copy-code')?.addEventListener('click', () => {
     const fmt = EXPORT_FORMATS.find((f) => f.id === state.exportFormat) || EXPORT_FORMATS[0];
     copyText(generateCode(fmt.id, state.params), `Copied ${fmt.label} code`);
+  });
+
+  $('#btn-share-recipe')?.addEventListener('click', () => {
+    const hash = encodeGlassHash(state.params, state.wallpaperId);
+    history.replaceState(null, '', hash);
+    copyText(window.location.href, 'Copied shareable glass recipe URL!');
+  });
+
+  $('#custom-wallpaper-input')?.addEventListener('change', (e) => {
+    const file = e.target?.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = $('#wallpaper-canvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const cover = Math.max(w / img.width, h / img.height);
+        const dw = img.width * cover;
+        const dh = img.height * cover;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        const lbl = $('#wallpaper-label');
+        if (lbl) lbl.textContent = 'Custom Photo';
+        showToast('Loaded local photo (never uploaded)');
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
   });
 
   // Keyboard shortcuts

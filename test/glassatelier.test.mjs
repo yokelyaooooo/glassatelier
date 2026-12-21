@@ -12,6 +12,10 @@ import {
   generateTailwind,
   generateReact,
   generateSwiftUI,
+  generateFlutter,
+  generateCompose,
+  encodeGlassHash,
+  decodeGlassHash,
   generateCode,
   highlightCode,
 } from '../js/codegen.js';
@@ -143,12 +147,42 @@ test('generateSwiftUI emits iOS 26 / macOS 26 .glassEffect() syntax', () => {
   assert.match(swiftReg, /\.regular/);
 });
 
-test('generateCode dispatches all 4 formats cleanly', () => {
+test('generateCode dispatches all 6 formats cleanly', () => {
   assert.equal(generateCode('css', DEFAULT_PARAMS), generateCSS(DEFAULT_PARAMS));
   assert.equal(generateCode('tailwind', DEFAULT_PARAMS), generateTailwind(DEFAULT_PARAMS));
   assert.equal(generateCode('react', DEFAULT_PARAMS), generateReact(DEFAULT_PARAMS));
   assert.equal(generateCode('swiftui', DEFAULT_PARAMS), generateSwiftUI(DEFAULT_PARAMS));
+  assert.equal(generateCode('flutter', DEFAULT_PARAMS), generateFlutter(DEFAULT_PARAMS));
+  assert.equal(generateCode('compose', DEFAULT_PARAMS), generateCompose(DEFAULT_PARAMS));
   assert.equal(generateCode('unknown', DEFAULT_PARAMS), generateCSS(DEFAULT_PARAMS));
+});
+
+test('Flutter and Compose generators emit valid platform widgets', () => {
+  const dart = generateFlutter({ blur: 18, radius: 24, opacity: 0.2 });
+  assert.match(dart, /BackdropFilter/);
+  assert.match(dart, /ImageFilter\.blur\(sigmaX: 18\.0, sigmaY: 18\.0\)/);
+  assert.match(dart, /BorderRadius\.circular\(24\)/);
+
+  const kt = generateCompose({ blur: 18, radius: 24, opacity: 0.2 });
+  assert.match(kt, /RoundedCornerShape\(24\.dp\)/);
+  assert.match(kt, /@Composable/);
+  assert.match(kt, /Surface\(/);
+});
+
+test('URL hash recipe serialization round-trips and clamps safely', () => {
+  const hash = encodeGlassHash({ blur: 32, opacity: 0.25, radius: 30, hue: 195 }, 'coastal-aurora');
+  const parsed = decodeGlassHash(hash);
+  assert.ok(parsed);
+  assert.equal(parsed.params.blur, 32);
+  assert.equal(parsed.params.opacity, 0.25);
+  assert.equal(parsed.params.radius, 30);
+  assert.equal(parsed.params.hue, 195);
+  assert.equal(parsed.wallpaper, 'coastal-aurora');
+
+  const hostile = decodeGlassHash('#blur=9999&op=-5&wp=<script>alert(1)</script>');
+  assert.equal(hostile.params.blur, PARAM_LIMITS.blur.max);
+  assert.equal(hostile.params.opacity, PARAM_LIMITS.opacity.min);
+  assert.ok(!hostile.wallpaper.includes('<'));
 });
 
 test('highlightCode escapes untrusted HTML before adding token spans', () => {
@@ -159,4 +193,8 @@ test('highlightCode escapes untrusted HTML before adding token spans', () => {
   assert.ok(html.includes('class="tok-com"'));
   assert.ok(html.includes('class="tok-prop"'));
   assert.ok(html.includes('class="tok-num"'));
+
+  const dartHtml = highlightCode("import 'dart:ui';", 'dart');
+  assert.ok(!dartHtml.includes('<span class="tok-num">39</span>'), 'Must never corrupt &#39; HTML entity!');
+  assert.ok(dartHtml.includes('class="tok-str"'));
 });

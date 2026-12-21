@@ -36,7 +36,8 @@ Tune real refractive glass physics over lush wallpapers, interact with 12 iconic
 - **Real Optical Liquid Glass Physics** — multi-layer `backdrop-filter: blur() saturate()`, specular top-edge rims, chromatic edge sheen, dual ambient/contact shadows, and a toggleable **SVG `<feTurbulence>` + `<feDisplacementMap>` edge-refraction filter**.
 - **6 Swappable Procedural Wallpapers** — *Tahoe Dusk*, *Cupertino Daylight*, *Coastal Aurora*, *Kyoto Maple*, *Gallery Marble*, and *Prismatic Studio* (zero external image downloads).
 - **12 Interactive Components + Stage Showcase** — Floating Dock (with magnification hover), Dynamic Media Player (working equalizer & scrub bar), Spotlight Search, Weather Widget, Notification Stack, Segmented Control, Chat Composer, Bento Profile Card, Liquid Range Slider, Nav Bar, Context Menu, and Action Sheet.
-- **1-Click Code Exporter** — live-generated **Pure CSS**, **Tailwind v4** (`@theme` / `@utility`), **React + Framer Motion**, and **SwiftUI (`@available(iOS 26.0, macOS 26.0, *) .glassEffect()`)**.
+- **1-Click Code Exporter (6 Targets)** — live-generated **Pure CSS**, **Tailwind v4** (`@theme` / `@utility`), **React + Framer Motion**, **SwiftUI (`.glassEffect()`)**, **Flutter (`BackdropFilter`)**, and **Jetpack Compose (`Surface` + blur)**.
+- **Custom Photo Upload & Shareable Recipe Links *(v1.1)*** — drop any local wallpaper photo (never uploaded!) to test glass over your own desktop/iPhone background, and click **Share** to copy a URL hash encoding your exact material physics.
 - **5 Curated Material Presets** — *Clear Ice*, *Frosted Tahoe*, *Smoked Obsidian*, *Rose Quartz*, and *Ultra Subtle*.
 - **Zero Build, Zero Runtime Deps** — pure ES modules, CSS, and HTML5. Open `index.html` offline or launch on GitHub Pages.
 

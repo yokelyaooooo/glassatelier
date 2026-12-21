@@ -86,9 +86,22 @@
         <div class="lg-surface topbar-group wallpaper-bar" role="group" aria-label="Wallpapers">
           <div id="wallpaper-swatches" class="swatch-row"></div>
           <span id="wallpaper-label" class="wallpaper-name">Tahoe Dusk</span>
+          <label class="tb-icon-btn" title="Test over your own wallpaper photo (100% local)" style="cursor:pointer;">
+            <span>+ Photo</span>
+            <input id="custom-wallpaper-input" type="file" accept="image/*" hidden />
+          </label>
         </div>
 
         <div class="lg-surface topbar-group action-bar">
+          <button
+            type="button"
+            id="btn-share-recipe"
+            class="tb-icon-btn"
+            title="Copy shareable material recipe link"
+            aria-label="Share material link"
+          >
+            <span>Share</span>
+          </button>
           <button
             type="button"
             id="surface-toggle"

@@ -148,6 +148,8 @@ export const EXPORT_FORMATS = Object.freeze([
   Object.freeze({ id: 'tailwind', label: 'Tailwind v4', lang: 'css' }),
   Object.freeze({ id: 'react', label: 'React + Motion', lang: 'tsx' }),
   Object.freeze({ id: 'swiftui', label: 'SwiftUI', lang: 'swift' }),
+  Object.freeze({ id: 'flutter', label: 'Flutter', lang: 'dart' }),
+  Object.freeze({ id: 'compose', label: 'Compose', lang: 'kotlin' }),
 ]);
 
 /**
@@ -569,6 +571,169 @@ struct ${viewName}<Content: View>: View {
 }
 
 /**
+ * Generate production-ready Flutter Liquid Glass widget (BackdropFilter + ImageFilter.blur).
+ */
+export function generateFlutter(rawParams = {}) {
+  const t = deriveGlassTokens(rawParams);
+  const p = t.params;
+  const [cr, cg, cb] = t.chromaticRgb;
+  const alpha = Math.round((0.08 + p.opacity * 0.85) * 255);
+  const rimAlpha = Math.round((0.18 + p.specular * 0.52) * 255);
+  const shadowAlpha = (t.isLight ? 0.08 + p.shadowDepth * 0.14 : 0.2 + p.shadowDepth * 0.28).toFixed(2);
+  const sigma = p.blur.toFixed(1);
+
+  return `// glassatelier — Flutter Liquid Glass (${p.presetId})
+import 'dart:ui';
+import 'package:flutter/material.dart';
+
+class LiquidGlassCard extends StatelessWidget {
+  final Widget child;
+  const LiquidGlassCard({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(${p.radius});
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(${shadowAlpha}),
+            blurRadius: ${Math.round(12 + p.shadowDepth * 34)},
+            offset: const Offset(0, ${Math.round(6 + p.shadowDepth * 16)}),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: ${sigma}, sigmaY: ${sigma}),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              color: const Color.fromARGB(${alpha}, ${cr}, ${cg}, ${cb}),
+              border: Border.all(
+                color: Colors.white.withAlpha(${rimAlpha}),
+                width: 1,
+              ),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withOpacity(${(0.12 + p.specular * 0.18).toFixed(2)}),
+                  Colors.white.withOpacity(${(0.02 + p.opacity * 0.2).toFixed(2)}),
+                ],
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}`;
+}
+
+/**
+ * Generate Jetpack Compose Liquid Glass surface (Android 12+ RenderEffect / blur fallback).
+ */
+export function generateCompose(rawParams = {}) {
+  const t = deriveGlassTokens(rawParams);
+  const p = t.params;
+  const [cr, cg, cb] = t.chromaticRgb;
+  const fillA = (0.1 + p.opacity * 0.8).toFixed(2);
+  const rimA = (0.2 + p.specular * 0.5).toFixed(2);
+
+  return `// glassatelier — Jetpack Compose Liquid Glass (${p.presetId})
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun LiquidGlassCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(${p.radius}.dp)
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = Color(red = ${cr}, green = ${cg}, blue = ${cb}, alpha = ${(Number(fillA) * 255).toFixed(0)}f / 255f),
+        shadowElevation = ${Math.round(4 + p.shadowDepth * 18)}.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            brush = Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = ${rimA}f),
+                    Color.White.copy(alpha = ${(Number(rimA) * 0.25).toFixed(2)}f),
+                )
+            ),
+        ),
+    ) {
+        // Pair with Haze or Modifier.blur(${p.blur}.dp) on background layer for live backdrop frost
+        Column(
+            modifier = Modifier
+                .background(Color.Transparent)
+                .padding(20.dp),
+            content = content,
+        )
+    }
+}`;
+}
+
+/**
+ * Serialize and safely parse URL hash parameters for sharing custom Liquid Glass recipes.
+ */
+export function encodeGlassHash(rawParams = {}, wallpaper = '') {
+  const p = clampParams(rawParams);
+  const qs = new URLSearchParams({
+    blur: String(p.blur),
+    op: String(p.opacity),
+    sat: String(p.saturation),
+    spec: String(p.specular),
+    ref: String(p.refraction),
+    rad: String(p.radius),
+    hue: String(p.hue),
+    sh: String(p.shadowDepth),
+    ang: String(p.edgeAngle),
+  });
+  if (wallpaper) qs.set('wp', String(wallpaper).replace(/[^a-z0-9-]/gi, '').slice(0, 24));
+  return `#${qs.toString()}`;
+}
+
+export function decodeGlassHash(hash) {
+  if (!hash || typeof hash !== 'string' || hash.length > 500) return null;
+  const clean = hash.replace(/^#/, '');
+  if (!clean.includes('=')) return null;
+  const qs = new URLSearchParams(clean);
+  const num = (k) => (qs.has(k) ? Number(qs.get(k)) : undefined);
+  const partial = {};
+  if (num('blur') !== undefined) partial.blur = num('blur');
+  if (num('op') !== undefined) partial.opacity = num('op');
+  if (num('sat') !== undefined) partial.saturation = num('sat');
+  if (num('spec') !== undefined) partial.specular = num('spec');
+  if (num('ref') !== undefined) partial.refraction = num('ref');
+  if (num('rad') !== undefined) partial.radius = num('rad');
+  if (num('hue') !== undefined) partial.hue = num('hue');
+  if (num('sh') !== undefined) partial.shadowDepth = num('sh');
+  if (num('ang') !== undefined) partial.edgeAngle = num('ang');
+  const wp = qs.get('wp');
+  return {
+    params: clampParams(partial),
+    wallpaper: wp ? wp.replace(/[^a-z0-9-]/gi, '').slice(0, 24) : undefined,
+  };
+}
+
+/**
  * Dispatch code generation for any supported export target.
  */
 export function generateCode(format, rawParams = {}, options = {}) {
@@ -579,6 +744,10 @@ export function generateCode(format, rawParams = {}, options = {}) {
       return generateReact(rawParams, options);
     case 'swiftui':
       return generateSwiftUI(rawParams, options);
+    case 'flutter':
+      return generateFlutter(rawParams, options);
+    case 'compose':
+      return generateCompose(rawParams, options);
     case 'css':
     default:
       return generateCSS(rawParams, options);
@@ -614,10 +783,24 @@ export function highlightCode(code, lang = 'css') {
     });
   }
 
-  const tokenRe = /(\/\*[\s\S]*?\*\/)|(&quot;[^&]*&quot;)|(--[a-z0-9-]+|@(?:import|theme|utility|media)\b)|\b(position|isolation|border-radius|background|backdrop-filter|-webkit-backdrop-filter|border|box-shadow|content|inset|padding|pointer-events|-webkit-mask|-webkit-mask-composite|mask-composite)\b(?=\s*:)|\b(\d+(?:\.\d+)?(?:px|deg|%)?)\b/g;
-  return safe.replace(tokenRe, (m, com, str, prop, kw, num) => {
+  if (lang === 'dart' || lang === 'kotlin') {
+    const tokenRe = /(\/\/[^\n]*)|(&#39;[^&]*&#39;|&quot;[^&]*&quot;)|(@override|@Composable|&(?:#39|quot|amp|lt|gt);)|\b(import|class|extends|const|final|return|required|super|fun|val|var|if|else|modifier|true|false)\b|\b(Widget|BuildContext|Container|BackdropFilter|ClipRRect|ImageFilter|BoxDecoration|BorderRadius|BoxShadow|LinearGradient|Colors|Surface|RoundedCornerShape|BorderStroke|Brush|Color|Column|Modifier|Dp|LiquidGlassCard)\b|\b(\d+(?:\.\d+)?)\b/g;
+    return safe.replace(tokenRe, (m, com, str, ann, kw, prop, num) => {
+      if (com) return `<span class="tok-com">${com}</span>`;
+      if (str) return `<span class="tok-str">${str}</span>`;
+      if (ann) return ann.startsWith('&') ? ann : `<span class="tok-prop">${ann}</span>`;
+      if (kw) return `<span class="tok-kw">${kw}</span>`;
+      if (prop) return `<span class="tok-prop">${prop}</span>`;
+      if (num) return `<span class="tok-num">${num}</span>`;
+      return m;
+    });
+  }
+
+  const tokenRe = /(\/\*[\s\S]*?\*\/)|(&quot;[^&]*&quot;)|(&(?:#39|quot|amp|lt|gt);)|(--[a-z0-9-]+|@(?:import|theme|utility|media)\b)|\b(position|isolation|border-radius|background|backdrop-filter|-webkit-backdrop-filter|border|box-shadow|content|inset|padding|pointer-events|-webkit-mask|-webkit-mask-composite|mask-composite)\b(?=\s*:)|\b(\d+(?:\.\d+)?(?:px|deg|%)?)\b/g;
+  return safe.replace(tokenRe, (m, com, str, ent, prop, kw, num) => {
     if (com) return `<span class="tok-com">${com}</span>`;
     if (str) return `<span class="tok-str">${str}</span>`;
+    if (ent) return ent;
     if (prop) return `<span class="tok-prop">${prop}</span>`;
     if (kw) return `<span class="tok-kw">${kw}</span>`;
     if (num) return `<span class="tok-num">${num}</span>`;
