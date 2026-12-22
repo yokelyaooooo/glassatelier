@@ -541,26 +541,18 @@ struct ${viewName}<Content: View>: View {
             content()
                 .padding(20)
                 .glassEffect(
-                    ${t.swiftGlassStyle}
-                        .tint(Color(red: ${r}, green: ${g}, blue: ${b}).opacity(${tintOpacity}))
-                        .interactive(),
+                    ${t.swiftGlassStyle}.tint(Color(red: ${r}, green: ${g}, blue: ${b}).opacity(${tintOpacity})).interactive(),
                     in: .rect(cornerRadius: ${p.radius})
                 )
                 .overlay(
-                    shape
-                        .strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    .white.opacity(${strokeOpacity}),
-                                    .white.opacity(${(strokeOpacity * 0.28).toFixed(2)}),
-                                    Color(red: ${(t.chromaticRgb[0] / 255).toFixed(3)}, green: ${(t.chromaticRgb[1] / 255).toFixed(3)}, blue: ${(t.chromaticRgb[2] / 255).toFixed(3)}).opacity(${(strokeOpacity * 0.42).toFixed(2)})
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                        .allowsHitTesting(false)
+                    shape.strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(${strokeOpacity}), .white.opacity(${(strokeOpacity * 0.28).toFixed(2)}), Color(red: ${(t.chromaticRgb[0] / 255).toFixed(3)}, green: ${(t.chromaticRgb[1] / 255).toFixed(3)}, blue: ${(t.chromaticRgb[2] / 255).toFixed(3)}).opacity(${(strokeOpacity * 0.42).toFixed(2)})],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    ).allowsHitTesting(false)
                 )
                 .shadow(color: .black.opacity(${shadowOpacity}), radius: ${shadowRadius}, x: 0, y: ${shadowY})
         }

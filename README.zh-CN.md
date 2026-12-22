@@ -4,7 +4,7 @@
 
 **Apple iOS 26 / macOS Tahoe 液态玻璃组件工坊与代码生成器。**
 
-在 6 套高质感动态壁纸上实时调节模糊、边缘折射、高光、色调与阴影，预览并交互 12 款原生苹果风格液态玻璃组件，一键导出 **纯 CSS**、**Tailwind v4**、**React + Framer Motion** 与 **SwiftUI `.glassEffect()`** 代码。
+在 6 套高质感动态壁纸（或上传你自己的本地壁纸）上实时调节模糊、边缘折射、高光、色调与阴影，预览并交互 12 款原生苹果风格液态玻璃组件，一键导出 **纯 CSS**、**Tailwind v4**、**React + Framer Motion**、**SwiftUI `.glassEffect()`**、**Flutter** 与 **Jetpack Compose** 代码。
 
 [![CI](https://github.com/yokelyaooooo/glassatelier/actions/workflows/ci.yml/badge.svg)](https://github.com/yokelyaooooo/glassatelier/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-0a84ff.svg)](https://yokelyaooooo.github.io/glassatelier/)
@@ -35,7 +35,8 @@
 - **真实光学液态玻璃物理效果**：多层 `backdrop-filter: blur() saturate()`、高光边缘内阴影、色散微光与可开关的 **SVG `<feTurbulence>` + `<feDisplacementMap>` 边缘折射滤镜**。
 - **6 套程序化高质感壁纸**：*Tahoe Dusk*、*Cupertino Daylight*、*Coastal Aurora*、*Kyoto Maple*、*Gallery Marble*、*Prismatic Studio*（零外链图片，离线即开）。
 - **12 款可交互组件 + Stage Bento 主舞台**：Mac 悬浮 Dock（放大动效）、灵动媒体播放器、Spotlight 搜索胶囊、天气组件、通知叠层、液态分段控制器、ChatGPT 风格输入栏、个人卡片、液态滑块、导航栏、右键菜单与底部弹窗。
-- **一键导出 4 种生产代码**：**Pure CSS**、**Tailwind v4**、**React + Framer Motion**、**SwiftUI `.glassEffect()`**。
+- **一键导出 6 大平台代码**：**Pure CSS**、**Tailwind v4**、**React + Framer Motion**、**SwiftUI `.glassEffect()`**、**Flutter (`BackdropFilter`)** 与 **Jetpack Compose**。
+- **自定义壁纸与配方链接分享 *(v1.1)***：点击 `+ Photo` 可在纯本地加载自己的桌面/手机壁纸预览玻璃质感（零上传），点击 `Share` 可复制编码完整物理参数的 URL 分享链接。
 - **零构建、零依赖**：纯原生 ES Modules + CSS，打开即用。
 
 ## 更多截图

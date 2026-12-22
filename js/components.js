@@ -179,6 +179,12 @@ export function renderMediaHTML(state, compact = false) {
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/></svg>
         </button>
       </div>
+
+      <div class="media-volume-row" aria-label="Output device and volume">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.5 4.2L5.6 7.5H3.2A1.2 1.2 0 0 0 2 8.7v2.6a1.2 1.2 0 0 0 1.2 1.2h2.4l3.9 3.3a.8.8 0 0 0 1.3-.6V4.8a.8.8 0 0 0-1.3-.6z"/></svg>
+        <div class="media-volume-track"><span style="width:72%"></span></div>
+        <span class="media-spatial-pill">Lossless · 24-bit</span>
+      </div>
     </article>`;
 }
 
